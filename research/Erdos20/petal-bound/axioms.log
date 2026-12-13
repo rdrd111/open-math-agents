@@ -1,0 +1,5 @@
+'Extension.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extension.phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extension.coset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extension.unique_lift' depends on axioms: [propext, Quot.sound]
+'Extension.coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]

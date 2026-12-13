@@ -1,0 +1,457 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.94in,bottom=.9in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\definecolor{ink}{HTML}{182D49}
+\definecolor{accent}{HTML}{006964}
+\definecolor{tint}{HTML}{EAF5F2}
+\usepackage[colorlinks,urlcolor=accent,linkcolor=accent,pdftitle={A proposed improvement in the petal dependence of the sunflower bound}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{accent} ERD\H OS 20\quad /\quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\small\color{ink}13 DECEMBER 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Sunflowers\quad $\cdot$\quad Proposed quantitative refinement}
+\fancyfoot[R]{\sffamily\small\color{accent}\thepage}
+\newcommand{\topline}[1]{{\raggedright\sffamily\bfseries\color{ink}\LARGE #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{accent}#1\par}\nopagebreak}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\poly}{\mathcal K}
+\newcommand{\OA}{\href{https://github.com/openai/math/blob/main/preprints/An-exponential-bound-for-sunflowers-November-24-2026/paper.pdf}{[SF]}}
+\newcommand{\HH}{H^4 L^{3/2}J}
+\raggedbottom
+\begin{document}
+\topline{A smaller dependence on the number of petals}
+An $r$-sunflower consists of $r$ distinct sets whose pairwise intersections are all
+the same. Write $M_r(n)$ for the largest size of a family of distinct $n$-sets
+containing no $r$-sunflower. Let $r\ge3$, and set
+\[
+  H=\log(2r),\qquad L=\log(2H),\qquad J=\log(2L).
+\]
+Here $\log$ means $\log_2$ and $\ln$ is natural. The ground set is arbitrary.
+
+\panel{\textbf{Proposed theorem.} Using the spectral and gate results of
+\OA, there is an absolute $C$ such that
+\[
+                  M_r(n)\le 2^{C n\,\HH}.
+\]
+Theorem 1.1 of \OA\ has $H^4L^{5/2}$ in this exponent. The ratio of the two
+orders is $J/L\to0$. This comparison concerns the upper bounds, without
+a claim about the order of the optimal base.}
+
+\sub{Status and the exact answer to Erd\H os 20}
+The \href{https://lefttosolve.com/p/Erdos20.erdos_20/agent.txt}{registered question}
+has an affirmative answer from the
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean\#L41-L48}{existing fixed-petal theorem}.
+For $r=\max(k,3)$ let $C_r\ge1$ be its integer base. More than $C_r^n$ sets force
+an $r$-sunflower, from which we can retain $k$ members. Hence, for $n>0$,
+\[
+ f(n,k)\le C_r^n+1\le(C_r+1)^n<(C_r+2)^n.
+\]
+Positive \texttt{Set.ncard} forces finiteness at both levels in the formal statement.
+This argument includes $k=0,1,2$ and gives $c(k)=C_{\max(k,3)}+2$.
+There is an existing
+\href{https://github.com/pw/erdosproblemaday-verification/blob/bec94207241ce7feb7e67e621914ff75c9977487/20/openai-sunflower-replayed/bridge/Bridge20.lean}{Lean bridge to that statement}.
+The quantitative refinement here is a separate mathematical argument,
+subject to review. It does not follow from the qualitative Lean theorem alone.
+
+\sub{Where the improvement enters}
+In the proof of \OA, a projection test for a majority of equal symbols
+uses a set of $O(H)$ sites. A square-root error in the label length, with
+a logarithmic dependence on the number of sites, becomes $O(L/\rho)$
+after optimization. The geometric parameter satisfies
+$\rho^{-1}\asymp H\sqrt L$.
+
+We modify the layout so that a subset of only $O(L^4)$ sites retains all
+but $o(\rho)$ of the required width. A Fourier construction extends a
+label from that subset to every other site. Its cost is proportional to
+the missing width times the length, plus a logarithmic error. This gives
+$O(J/\rho)$ for the same test. The recursive shortening argument then
+propagates the saving to the final exponent.
+
+\sub{How to read this note}
+Section 1 proves the extension lemma. Sections 2--3 modify the Euclidean
+layout. Sections 4--5 give the equality and majority tests with the lower
+cost. Sections 6--7 spell out exactly how the proof of \OA\ uses that
+cost. Throughout, $r$ counts petals and $n$ counts set size, except in
+the gate analysis where $n$ denotes the active satellite count.
+\newpage
+\topline{1\quad Broadcasting across a small width gap}
+Use the notation of \OA, Sections 2 and 7. A spectral point gives a logarithmic
+price $h$ on tensors at a finite set $S$ of sites. Products add prices,
+local linear maps do not increase them and the price of a sum is at most
+the logarithm of the sum of exponentiated prices. For nonempty $P\subseteq S$,
+\[
+ E_P(i)=\bigotimes_{s\in P} e_i,\qquad
+ G_P(N)=\sum_{i=1}^{N} E_P(i),\qquad h(G_P(N))=w(P)\log N.
+\]
+Widths are monotone, with $w(S)=1$. Work over an algebraically closed
+field of characteristic $p>0$. All input controls are retained.
+
+\sub{A Fourier extension lemma}
+Let $P,Z$ be disjoint nonempty sets of sites, $K=P\cup Z$, $c=|Z|$ and
+$\Delta=w(K)-w(P)$. There is a controlled restriction which, whenever
+the controls on $P$ all equal a $b$-bit word $x$, returns $Q\otimes E_Z(x)$
+with $Q$ independent of $x$ and nonzero. Its net cost satisfies
+\[
+        h(R)-h(Q)\le C_0\big(\Delta b+\log(2+b+c)\big).                 \tag{1}
+\]
+Here $R$ is the input resource. This resource bounds the gross cost for
+\emph{all} controls. Only the displayed output requires agreement.
+
+\textbf{Proof.} Use the unit gate if $b=0$. Otherwise put $q=b+c+2$,
+$m=\lceil b/\log q\rceil$ and represent each label by a distinct
+$x\in\{0,\ldots,q-1\}^m$. Take $D$ equal to $cm(q-1)^2+1$ or the next
+integer, avoiding multiples of $p$. In $\Gamma=(\mathbb Z/D)^{m+2}$ put
+\[
+ v_y=(1,y,\|y\|^2),\qquad u_x=(-\|x\|^2,2x,-1).
+\]
+The dot product $u_x\cdot v_y$ is $-\|y-x\|^2$ modulo $D$. The last coordinate of $u_x$
+gives it order $D$. Supply $R=G_K(D^{m+2})$ indexed by $t\in\Gamma$.
+At every source with control $x$, send $e_t$ to the index of its coset
+modulo $\langle u_x\rangle$. Index the coset by the first $m+1$ coordinates
+of $t+t_{m+2}u_x$. At one designated source multiply the output by
+$D^{-1}\zeta^{-c\,t\cdot v_x}$, where $\zeta$ has order $D$. Each target
+sends $e_t$ to $\sum_y\zeta^{t\cdot v_y}e_y$.
+
+On consistent controls, for a given coset with last-zero representative
+$t_0$ and target
+labels $(y_z)$, the coefficient is
+\[
+ \zeta^{t_0\cdot(\sum_z v_{y_z}-c v_x)}\,D^{-1}
+       \sum_{a=0}^{D-1}\zeta^{-a\sum_z\|y_z-x\|^2}.
+\]
+The sum of squares is below $D$, so the average vanishes unless every
+$y_z=x$. On that tuple the first phase equals one. In particular,
+there is no dependence on the retained coset index.
+The resulting output is exactly $G_P(D^{m+1})\otimes E_Z(x)$.
+The net price is $((m+2)\Delta+w(P))\log D$.
+As $D\le q^4$ and $m\le1+b/\log q$, this is at most
+$4\Delta b+16\log q$. This proves (1). \hfill$\square$
+\newpage
+\topline{2\quad Keeping almost all the width on few sites}
+For a convex hull $E$ write $\delta(E)=\sqrt{2\pi}\,\E\max_{x\in E}
+\langle g,x\rangle$ for a standard Gaussian vector $g$. Use the compatible
+Euclidean prices of \OA, Theorem 2.2 and Section 8, so that
+$w(E)=\delta(E)/\delta(S)$. We modify its Lemma 9.1 for sufficiently
+large $r$. Bounded $r$ can use the fixed-petal result with adjusted constants.
+
+\sub{Votes and their destinations}
+Set $d=\lceil12H\rceil$, $m=2d$ and take $r-2$ binary codewords of length $d$
+at pairwise Hamming distance at least $d/8$, as in Lemma 9.1. In coordinates
+indexed by position and bit, each satellite vector $v_i$ is the sum of the $d$
+unit vectors for its bits. A split along a coordinate $e$ groups vectors by
+whether their $e$ component is 1 or 0. For every $n\ge2$ active satellites
+some split has at least $n/64$ of them on each side. Indeed some coordinate
+of the code has at least $n(n-1)/8$ ordered disagreements. The smaller side
+there has at least $(n-1)/16$ members, since each differing ordered
+pair uses that side at least once. Here $n$ denotes the active count.
+
+Put $T=10d$, $\gamma=10^{-6}/(d\sqrt{\log(2m)})$, $\rho=\gamma/32$.
+Use satellite positions $\gamma v_i$ and destinations $\pm\gamma Te$.
+The distance between destinations exceeds the sum of the two maximum
+within-class wire lengths by at least
+\[
+  \gamma\big(2T-\sqrt{T^2-2T+d}-\sqrt{T^2+d}\big)\ge0.9\gamma .
+\]
+These points lie in $K_m=10^{-5}B_1^m/\sqrt{\log(2m)}$, where
+$B_1^m$ is the unit ball in the sum norm.
+
+\sub{An auxiliary cross-polytope}
+In orthogonal coordinates let $t=\lceil(\ln(2m))^4\rceil$ and take
+\[
+ K_t'=10^{-4}B_1^t/\sqrt{\log(2t)},\qquad
+ \poly=\conv(K_m\cup K_t').
+\]
+Then $\delta(\poly)<10^{-3}$, since $\E\max_{i\le j}|g_i|\le
+\sqrt{2\ln(2j)}$ and the support of the hull is the maximum of the two
+nonnegative supports. Crucially,
+\[
+              0\le \delta(\poly)-\delta(K_t')=O(m^{-10}).             \tag{2}
+\]
+To see this, write $X,Y$ for the Gaussian supports of $K_m,K_t'$.
+If $\max_{i\le t}|g_i|\ge\sqrt{\ln t}$ in the auxiliary coordinates,
+then $Y\ge10^{-4}\sqrt{(\ln2)/2}$. The exceptional probability is at most
+$\exp(-c_1\sqrt t/\sqrt{\ln t})$ by the Gaussian lower tail bound
+$\Pr(|g_1|>u)\gg e^{-u^2/2}/u$ for $u\ge1$ and independence.
+This is $O(m^{-A})$ for each fixed $A$. Outside this exception, $X>Y$
+implies $\max_{i\le m}|g_i|>(10/\sqrt 2)\sqrt{\ln(2m)}$, with probability
+at most $(2m)^{-24}$ by the union bound. Now $\E X^2=O(1)$ by integration
+of the Gaussian upper tail. Cauchy--Schwarz applied to
+$\E (X-Y)_+\le \E[X\mathbf1_{\{X>Y\}}]$ proves (2).
+\newpage
+\topline{3\quad Full anchors and their smaller subsets}
+Use two further orthogonal coordinates and form
+\[
+ P_0=[-1,1]\times\poly,\quad h_0=1.025,\quad
+ P=P_0\times[-h_0,h_0],\quad D_*=\delta(P)=2+\delta(\poly)+2h_0 .
+\]
+Here $4.05\le D_*\le4.051$. The earlier satellite positions and destinations,
+and the origin, have both extra coordinates zero. The normalized wire gap
+is at least $0.9\gamma/D_*>4\rho$. All sites will be in $P$, and the outer
+vertices will be included. Thus the normalizing denominator is $D_*$ for
+every use of the construction.
+
+\sub{The full groups}
+For $s\in\{\rho,2\rho\}$ use anchors $A,B$ as in Lemma 9.1. Put
+\[
+  t_s=\tfrac12(1-s)D_*-\delta(P_0),\qquad 0<t_s<0.03 .
+\]
+Use the vertices of $P_0$ at heights $h_0,h_0-t_s$ for $A$ and at
+$-h_0,-h_0+t_s$ for $B$. Additivity of Gaussian width on orthogonal
+products gives
+\[
+           w(A\cup B)=1,\qquad w(A)=w(B)=(1-s)/2 .
+\]
+For $s=\rho$ include the extra layers and satellite partners of Lemma 9.1
+at distance $\alpha D_*$, $\alpha=\rho/(10r)$, inward for the anchors and
+up for the satellites. Each enlarged group gains width $\alpha$ and the
+surplus becomes $9\rho/10$. The sites fit within $P$. There are
+$O(r+m+t)$ sites and the full anchor sizes are $O(m+t)$.
+
+\sub{The smaller groups used solely in the majority test}
+Take $A_0,B_0$ to be the subsets using the vertices from
+$[-1,1]\times K_t'$ in both layers of each anchor. These are vertices of
+the original base as well, since the two cross-polytopes are in complementary
+subspaces. With $\epsilon=(\delta(\poly)-\delta(K_t'))/D_*$, we have
+\[
+ \begin{split}
+ w(A_0)&=w(B_0)=(1-s)/2-\epsilon,\\
+ w(A_0\cup B_0)&=1-\epsilon,\qquad \epsilon=O(m^{-10})=o(\rho).
+ \end{split}
+\]
+Adding any central point $z=(0,x,0)$ to either small anchor increases
+its width by at least $0.06$. Indeed the triangle with $z$ and the points
+$(\pm1,0,h_0)$ in the upper outer face has raw width
+$1+\sqrt{1+h_0^2+\|x\|^2}>2.4$. Reflection handles the other face.
+
+For a split let $Y=\{U,V\}$ be its destination pair and
+$K=A_0\cup B_0\cup Y$. Then $1-w(K)\le\epsilon$,
+$\ell_0=\log(2|K|)=O(J)$, and
+$w(P_i\cup P_j)\ge w(P_i)+w(P_j)$ for distinct groups among
+$P_1=A_0,P_2=B_0,P_3=Y$. This follows from the width formulas for
+the anchors and the $0.06$ gain since $w(Y)<10^{-3}$.
+\newpage
+\topline{4\quad Equality from projections on the smaller groups}
+We give the change to \OA, Lemma 7.3. A public
+function is a control shared by all sites. A promise specifies the inputs
+on which a gate must return the required output. The cost bound must hold
+on the entire input domain. On the promise the projected-label gate
+for a public function $\pi$ of output length $l$ returns
+\[
+  W\otimes\bigotimes_{i=1}^3 E_{P_i}(\pi(y_i))
+  \qquad\text{at gross cost at most }j+\lambda l+t_0 .
+\]
+Here $W$ may depend on the input but is independent of the projection
+and length. Assume $0\le\lambda\le2$. In our application
+$\lambda$ is the sum of the two maximum wire lengths after normalization.
+By the layout,
+\[
+ \sum_i w(P_i)=1-s-2\epsilon+w(Y)
+           \ \ge\ 1+\lambda+2\rho-2\epsilon.                         \tag{3}
+\]
+A fixed tensor returned on every successful input is an offset. Its price
+is subtracted from the gross cost when computing the net cost.
+The goal is to output $W$ times the indicator of full equality, with a
+fixed nonzero offset, at net cost at most $j+O(t_0+H+J/\rho)$.
+
+\sub{Correction on every erroneous mask}
+Induct on $l$, with the empty projection as base. For $l=u+1$, split each
+projected label into a bit and a tail of length $u$. Supply two independent
+$u$-bit masks on \emph{all} sites and retain their registers. Recurse on
+the composed projected label obtained by adding the mask of its bit to
+its tail over $\mathbb F_2^u$. On equality all masks pass. Unequal labels
+can pass only with both head bits present, and all translated tails equal
+to some $z$. Subtract these contributions in their own mask slots.
+
+Sum over the six mixed bit assignments, applying the given projection
+gate at length $l$ and checking the bits. Sum over the common translated
+tail $z$ at cost $u$. For each bit let $I$ be its nonempty group of
+indices. If $|I|=2$, compare the two tails by Lemma 7.2(ii) of \OA.
+Broadcast the common tail from their union, or from the sole group if
+$|I|=1$, to the remaining sites of $K$ using the same lemma. The pair
+inequality on page 4 gives a combined net cost at most
+\[
+       \left(w(K)-\sum_{i\in I}w(P_i)\right)u+O(\sqrt{(u+1)\ell_0}).
+\]
+Now extend the label from $K$ to $S$ by (1). Its extra cost is at most
+$C_0(\epsilon u+\log(2+u+|S|))$. Add $z$ locally to recover the mask.
+The extension requires agreement only on the promise. In particular,
+on inputs of inconsistent projections these constructions still act by
+controlled maps with the stated gross costs.
+
+The mask pair determines $z$ uniquely on a tie. Hence the correction has
+exactly the coefficient required, over any working characteristic.
+As in Lemma 7.3, the same $W$ occurs in both branches. Pad all branches
+with unused offsets, including the shorter equality offset in the
+correction branch. The common output on equality includes both full
+mask diagonals. This accounts for a return of $2u$, even though only
+the smaller groups were used to reconstruct them.
+\newpage
+\topline{5\quad The cost of the majority test}
+\sub{Summing the mask corrections}
+Subtracting $j$ and the price of the common offset, the correction at
+length $u+1$ has excess cost at most
+\[
+ \begin{split}
+ t_0+\lambda(u+1)+u+\big(2w(K)-\sum_iw(P_i)\big)u-2u
+ &+2C_0\epsilon u\\
+ &+O\big(\sqrt{(u+1)\ell_0}+\log(2+u+|S|)\big).
+ \end{split}
+\]
+This includes summation over the six bit assignments. Since $w(K)\le1$,
+(3) bounds the linear coefficient by $-2\rho+(2+2C_0)\epsilon$.
+For large $r$ this is at most $-3\rho/2$. Absorb the square root and
+$\log(2+u)$ into $\rho u$ with an additive $O(\ell_0/\rho)$ by
+$2ab\le a^2+b^2$ and $\log(2+u)=O(\sqrt{1+u})$. The resulting bound is
+\[
+           t_0+O(H+J/\rho)-\rho u/2 .
+\]
+The shortened branch costs the preceding length's excess, because
+supplying the two full diagonals is exactly reimbursed. Exponentiating
+and summing over lengths gives a geometric factor $O(1/\rho)$ and hence
+an additional $O(\log(2/\rho))$ in cost. This proves the claimed uniform
+projection estimate.
+
+\sub{Inserting the estimate into the guard}
+In \OA, Lemma 10.2, keep the full anchors for the equal-anchor broadcast
+and for testing an anchor letter among the satellites. Those charges are
+$O(H)$: the latter two-group test has a constant width margin and
+$\log(2|S|)=O(H)$. The crossing of one anchor with a central point gains
+at least $0.06$ for the full anchors by the same triangle calculation.
+
+A symbol held by more than $(1-1/256)n$ of the active satellites has
+a strict majority on both sides of the selected split. Apply Lemma 8.2
+of \OA\ to the two classes with the \emph{full public projection}.
+This supplies precisely the inputs at $U,V$ on the majority promise,
+with $t_0=O(H)$, allowance $j$ the sum of the two vote allowances, and
+$W$ the product of the two returned tensors. The anchor labels are
+already readable on $A_0,B_0$. Use the projection estimate on pages 5--6.
+
+On total agreement the retained full-anchor broadcast permits each voter
+to permute its slots, leaving a fixed tensor of price at least $j-O(H)$.
+The overhead for the public split branches, count checks and offset
+padding is $O(H)$ as in Lemma 10.2. On a violating majority column, the
+test requires agreement of both anchors with the majority, after which
+the full-anchor test requires total agreement. Thus the original guard
+conclusion holds with the improved net cost
+\[
+               g=O(H+J/\rho).                                       \tag{4}
+\]
+\newpage
+\topline{6\quad Propagating the saving}
+Here are the recurrence details to track the parameter that changed.
+The price for installing split data is still $G=O(H^2)$ by \OA,
+Lemma 10.1. In its Lemma 11.1 the charge involving the number of anchor
+sites enters through the guard alone. The count selectors, full-width
+broadcasts, summation over the number of selected heads, and the final
+subtraction cost $O(H)$ apart from $G$ and the explicitly charged head
+bits. Increase $g$ in (4) by an absolute factor if needed, with $g\ge H$.
+
+\sub{The two inner rates}
+Let $f_s(b,n)$ be the achievable nonnegative gate bound at alphabet bit
+length $b$, active count $n$ and anchor surplus $s$. From the proof of
+Lemma 11.1, the exact fallback costs $sb$ and for $u=b-l$, $1\le l\le b$,
+\[
+ f_s(b,n)\le g+\max\left\{ f_s(u,n),\
+ su+\max_{j,n'}j\big(3l+g+G+f_{2\rho}(u,n')-2\rho u\big)\right\}.       \tag{5}
+\]
+Here $1\le j\le r$ and $2\le n'\le(1-1/256)n$. An empty maximum in
+the second term costs nothing because that correction is absent.
+The factor $3jl$ pays for choosing the two anchor heads and $j$ others.
+All masks in (5) still use the full layout.
+
+For clarity, let $D(n)=\lfloor\log n/(-\log(1-1/256))\rfloor$,
+$l_0=\lceil4g/\rho\rceil$, $A_i=10(l_0+G)(i+1)$ and
+$A=A_{\lceil H\rceil+D(r)}$. Then
+\[
+ f_{2\rho}(b,n)\le A_{D(n)}+\rho b/4,\qquad
+ f_\rho(b,n)\ll A+(g/\rho)\log(2+\rho b/A).
+\]
+For the first bound use the fallback if $7\rho b/4\le A_{D(n)}$.
+Otherwise take $l=l_0$ and induct on $b$. The main term saves
+$\rho l_0/4\ge g$. For a child, $D(n')\le D(n)-1$, so the parenthesis
+in (5) is at most
+\[
+ 3l_0+g+G+A_{D(n)-1}-7\rho u/4<0
+\]
+by the gap $10(l_0+G)$ between consecutive $A_i$. Hence $j=1$ is
+worst and that same gap absorbs $3l_0+2g+G$. This proves the first bound.
+
+For the other one take the fallback when $\rho b\le100A$, otherwise
+$l=\lceil\rho b/50\rceil$. The parenthesis is now at most
+$3l+g+G+A-7\rho u/4\le-\rho b$, paying the whole outside $\rho u$.
+The main term costs $g$ per step. The bit length decreases by a factor
+at most $1-\rho/50$ each time, proving the logarithmic estimate.
+
+\sub{The last mask}
+With enlarged groups use \OA, Lemma 12.2, equation (12.3).
+Its other costs are $O(H)$ and it uses the original gate
+$f(u)=f_\rho(u,r-2)$ with fixed activity. Writing $F$ for the final cost,
+\[
+ 2^{F(u+1)}\le2^{F(u)}+2^{O(g)+\max\{f(u)-\alpha u,\,2f(u)-\rho u\}} .
+\]
+\newpage
+\topline{7\quad The resulting bound and its scope}
+Since $A\ge H g/\rho$, put $x=\rho u/A$ and use
+$\log(2+x)\le\log r+\log(2+x/r)$. For any fixed $\eta>0$ the latter
+term is at most $O_\eta(1)+\eta x/r$. Choosing $\eta$ small gives
+$f(u)\le C_1 A+\alpha u/8$, with $\alpha=\rho/(10r)$.
+Both exponents in the correction on page 7 are therefore bounded by
+$C_2A-\alpha u/2$. The sum over $u\ge0$ is at most $O(2^{C_2 A}/\alpha)$.
+As $\log(1/\alpha)=O(H)$, it follows that $F(b)=O(A)$ uniformly in $b$.
+
+\sub{Counting the words}
+A sunflower-free family of $N\ge1$ distinct words of length $n$ now
+satisfies $(9\rho/10)\log N\ll n A$ by the diagonal comparison of
+\OA, Lemma 7.1. The parameters give
+\[
+ \begin{aligned}
+ \rho^{-1}&\asymp H\sqrt L,& G&=O(H^2),\\
+ g/\rho&\ll H/\rho+J/\rho^2\ll H^2LJ,&
+ A&\ll H(g/\rho+G)\ll H^3LJ.
+ \end{aligned}
+\]
+Thus $\log N\ll n\,\HH$. Color the ground set of an $n$-uniform
+family independently with $n$ colors. In expectation a fraction
+$n!/n^n\ge e^{-n}$ of the sets are transversals. In color order these
+are distinct words, and a sunflower of words would give a sunflower of
+sets. Absorb $e^n$ into the base. Sets of size at most $n$ can be padded
+with elements private to each member. This proves the proposed bound
+under the stated inputs. \hfill$\square$
+
+In particular one could take the integer base for the registered strict
+threshold to be $c(k)=2^{\lceil C H^4L^{3/2}J\rceil}+2$ with parameters
+evaluated at $r=\max(k,3)$, for an absolute $C$ sufficiently large. The
+argument gives no numerical value for that constant.
+
+\sub{What is checked}
+The Lean 4.33.1 modules \texttt{Extension} and \texttt{Fourier} verify
+the integer separation, coset indexing, squared-distance identity and
+the normalized character sum in (1). The coefficient theorem takes
+$\chi(a+b)=\chi(a)\chi(b)$, $\chi(a)=1\Leftrightarrow D\mid a$ and
+$D\ne0$ in the field. Here $\chi(a)=\zeta^a$ has these properties because
+$p\nmid D$ and the field is algebraically closed.
+
+The script \texttt{fourier\_test.py} evaluates the local maps directly in
+eight small cases. All $1{,}341{,}340$ coefficients agree. With the
+factor $\zeta^{-c\,t\cdot v_x}$ removed, all eight cases have errors.
+These checks leave the price, geometry and recursion arguments for
+mathematical review. The qualitative Lean proof of Erd\H os 20 does
+not depend on this note.
+
+\sub{Reference}
+\textbf{[SF]} OpenAI, \href{https://github.com/openai/math/tree/main/preprints/An-exponential-bound-for-sunflowers-November-24-2026}{\emph{An exponential bound for sunflowers}},
+24 November 2026 edition. In particular see Theorem 2.2, Lemmas 7.1--7.3
+and 8.2, and Sections 9--12. The PDF used for lemma numbering has SHA-256
+\begin{center}\small\ttfamily
+47b3518a852dfa303732ff3158124b4f8d700ac1d4ea983140ff86c649ee990c
+\end{center}
+\end{document}
