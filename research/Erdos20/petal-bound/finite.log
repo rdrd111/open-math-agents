@@ -1,0 +1,9 @@
+q=2 m=1 c=1 modulus=2 field=3 root=2 coefficients=16 mismatches=0 without_phase=4
+q=2 m=1 c=2 modulus=3 field=7 root=2 coefficients=72 mismatches=0 without_phase=12
+q=2 m=1 c=3 modulus=4 field=5 root=2 coefficients=256 mismatches=0 without_phase=24
+q=2 m=2 c=2 modulus=5 field=11 root=3 coefficients=8000 mismatches=0 without_phase=400
+q=2 m=2 c=3 modulus=7 field=29 root=7 coefficients=87808 mismatches=0 without_phase=1176
+q=3 m=1 c=2 modulus=9 field=19 root=4 coefficients=2187 mismatches=0 without_phase=216
+q=3 m=1 c=3 modulus=13 field=53 root=10 coefficients=13689 mismatches=0 without_phase=468
+q=2 m=3 c=2 modulus=7 field=29 root=7 coefficients=1229312 mismatches=0 without_phase=16464
+Total checked = 1341340
